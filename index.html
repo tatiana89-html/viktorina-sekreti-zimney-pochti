@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Секреты зимней почты</title>
+<style>
+  :root {
+    --sky-top: #0f2027;
+    --sky-mid: #203a43;
+    --sky-bot: #2c5364;
+    --red: #d32f2f;
+    --gold: #ffd54f;
+    --dark-blue: #0d47a1;
+    --dark-blue-light: #1565c0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Comic Sans MS', 'Arial Rounded MT Bold', sans-serif;
+    font-size: 20px;
+    color: white;
+    min-height: 100vh;
+    overflow: hidden;
+    user-select: none;
+    position: relative;
+    background: url('images/start-bg.png') center/cover no-repeat fixed;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(15, 32, 39, 0.35);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* === СНЕГ === */
+  .snowflake {
+    position: fixed;
+    top: -5%;
+    pointer-events: none;
+    animation: fall linear infinite;
+    z-index: 1;
+  }
+  .snowflake img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 0 3px rgba(255,255,255,0.5));
+  }
+  @keyframes fall {
+    0% { transform: translateY(0) rotate(0deg); }
+    100% { transform: translateY(105vh) rotate(360deg); }
+  }
+
+  /* === ЭКРАНЫ === */
+  .screen {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    transition: opacity 0.5s;
+  }
+  .screen.hidden { opacity: 0; pointer-events: none; }
+
+  /* === ЭКРАН ПРАВИЛ (без прокрутки) === */
+  #start-screen {
+    padding: 15px;
+  }
+  .rules-box {
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(8px);
+    border: 3px solid var(--gold);
+    border-radius: 25px;
+    padding: 20px 35px;
+    max-width: 820px;
+    width: 92%;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    overflow: visible;
+  }
+  .rules-box h1 {
+    font-size: 2em;
+    text-align: center;
+    color: var(--gold);
+    text-shadow: 0 0 10px rgba(255,213,79,0.8), 2px 2px 0 #000;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+  }
+  .rules-tree {
+    width: 65px;
+    height: 78px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 8px rgba(255,213,79,0.6));
+  }
+  .rules-box h2 {
+    font-size: 1.3em;
+    color: var(--gold);
+    margin: 10px 0 8px;
+    text-shadow: 2px 2px 0 #000;
+  }
+  .rules-box p {
+    font-size: 1.05em;
+    line-height: 1.5;
+    margin-bottom: 10px;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.9);
+  }
+  .rules-box ul {
+    font-size: 1em;
+    line-height: 1.55;
+    margin: 10px 0 15px 25px;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.9);
+  }
+  .rules-box ul li {
+    margin-bottom: 4px;
+  }
+  .btn-main {
+    padding: 14px 40px;
+    font-size: 1.4em;
+    font-family: inherit;
+    background: linear-gradient(to bottom, #ff5252, #d32f2f);
+    color: white;
+    border: 3px solid var(--gold);
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5), 0 0 20px rgba(255,213,79,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: block;
+    margin: 15px auto 0;
+  }
+  .btn-main:hover { transform: scale(1.05); box-shadow: 0 5px 25px rgba(255,213,79,0.8); }
+  .btn-main:active { transform: scale(0.95); }
+
+  /* === ИГРОВОЙ ЭКРАН === */
+  #game-screen {
+    justify-content: flex-start;
+    padding: 15px;
+  }
+
+  .top-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    z-index: 20;
+    gap: 15px;
+  }
+
+  /* === КАРТА МАРШРУТА === */
+  .route-map {
+    flex: 1;
+    height: 200px;
+    background: url('images/route-bg.png') center/cover no-repeat;
+    border-radius: 20px;
+    border: 3px solid rgba(255,255,255,0.3);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+  }
+
+  .route-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .santa-sleigh {
+    transition: transform 1s ease-in-out;
+  }
+
+  /* === ОБЛАСТЬ ИГРЫ === */
+  .game-area {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 30px;
+    position: relative;
+    z-index: 12;
+    padding-bottom: 20px;
+  }
+
+  /* === ЁЛКА === */
+  .tree-wrapper {
+    position: relative;
+    width: 400px;
+    height: 600px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .tree-shadow {
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 340px;
+    height: 40px;
+    z-index: 1;
+  }
+  .tree-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+  }
+  .tree-base-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 5px 10px rgba(0,0,0,0.4));
+  }
+
+  .tree-ornament {
+    position: absolute;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .tree-ornament.show {
+    opacity: 1;
+    animation: ornamentAppear 0.6s ease-out;
+  }
+  .tree-ornament img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+  }
+
+  @keyframes ornamentAppear {
+    0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+    60% { transform: scale(1.3) rotate(10deg); }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .tree-star {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90px;
+    height: 90px;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .tree-star.show {
+    opacity: 1;
+    animation: starGlow 1.2s ease-in-out infinite alternate;
+  }
+  .tree-star img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  @keyframes starGlow {
+    0% { filter: drop-shadow(0 0 10px #ffd54f); }
+    100% { filter: drop-shadow(0 0 25px #ffd54f) drop-shadow(0 0 40px #ff9800); }
+  }
+
+  .tree-garland {
+    position: absolute;
+    opacity: 0;
+    transition: opacity 0.8s;
+  }
+  .tree-garland.show { opacity: 1; }
+  .tree-garland img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .tree-gift {
+    position: absolute;
+  }
+  .tree-gift img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,0.5));
+  }
+
+  /* === ПОЧТОВЫЙ ЯЩИК === */
+  .mailbox-wrapper {
+    position: relative;
+    width: 280px;
+    height: 460px;
+    flex-shrink: 0;
+  }
+  .mailbox-shadow {
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 240px;
+    height: 35px;
+    z-index: 1;
+  }
+  .mailbox-img {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    z-index: 2;
+    filter: drop-shadow(0 10px 15px rgba(0,0,0,0.4));
+  }
+
+  /* === КОНВЕРТ === */
+  .envelope-area {
+    position: relative;
+    width: 480px;
+    height: 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+  }
+
+  .envelope {
+    width: 340px;
+    height: 230px;
+    position: relative;
+    perspective: 1000px;
+    transform: translateY(80px) scale(0.85);
+    opacity: 0;
+    transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s;
+  }
+  .envelope.enter {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+
+  /* Письмо */
+  .letter {
+    width: 320px;
+    height: 190px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    position: absolute;
+    top: 20px; 
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 15px 20px;
+    text-align: center;
+    transition: transform 0.8s ease-out, opacity 1s ease-in;
+  }
+  .letter h3 { 
+    font-size: 1.05em; 
+    color: var(--dark-blue);
+    margin-bottom: 8px; 
+    font-weight: bold;
+    line-height: 1.3;
+  }
+  .letter h2 { 
+    font-size: 2.4em; 
+    color: var(--dark-blue);
+    text-shadow: 0 0 5px rgba(13,71,161,0.2);
+    font-weight: bold;
+  }
+  
+  .letter.rise {
+    transform: translateX(-50%) translateY(-80px);
+    z-index: 15;
+  }
+  
+  .letter.fly {
+    transform: translateX(-50%) translate(-380px, -180px) scale(0.15) rotate(-25deg);
+    opacity: 0;
+    z-index: 15;
+  }
+
+  /* Передняя часть — PNG */
+  .env-front {
+    width: 100%; height: 100%;
+    background-image: url('images/envelope-front.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    position: absolute;
+    z-index: 3;
+  }
+
+  /* Клапан — PNG */
+  .env-flap {
+    width: 100%; height: 100%;
+    background-image: url('images/envelope-flap.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    position: absolute;
+    z-index: 4;
+    transform-origin: top center;
+    transition: transform 0.8s ease-in-out;
+  }
+  .envelope.open .env-flap {
+    transform: rotateX(180deg);
+    z-index: 0;
+  }
+
+  /* Печать — PNG */
+  .seal {
+    position: absolute;
+    top: 45%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 55px; height: 55px;
+    background-image: url('images/seal.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    z-index: 5;
+    transition: opacity 0.3s;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+  }
+  .envelope.open .seal { opacity: 0; }
+
+  /* === ВАРИАНТЫ ОТВЕТОВ (крупные плашки, слова влезают полностью) === */
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    margin-top: 30px;
+    max-width: 480px;
+    width: 100%;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.5s ease 0.3s;
+  }
+  .options.show { opacity: 1; transform: translateY(0); }
+
+  .option-btn {
+    padding: 18px 16px;
+    font-size: 1.25em;
+    font-family: inherit;
+    font-weight: bold;
+    background: linear-gradient(to bottom, var(--dark-blue-light), var(--dark-blue));
+    color: white;
+    border: 3px solid white;
+    border-radius: 35px;
+    cursor: pointer;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.4);
+    transition: all 0.2s;
+    width: 100%;
+    min-width: 220px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+  .option-btn:nth-child(3) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 72%;
+  }
+  .option-btn:hover { transform: translateY(-4px); box-shadow: 0 8px 18px rgba(0,0,0,0.5); }
+  .option-btn:active { transform: translateY(0); }
+  
+  .option-btn.correct {
+    background: linear-gradient(to bottom, #4caf50, #2e7d32);
+    border-color: var(--gold);
+    animation: pulse 0.6s;
+  }
+  .option-btn.wrong {
+    background: linear-gradient(to bottom, #e57373, #c62828);
+    animation: shake 0.5s;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-12px); }
+    75% { transform: translateX(12px); }
+  }
+
+  /* === СНЕГОВИК === */
+  .hint-character {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    cursor: pointer;
+    transition: transform 0.3s;
+    z-index: 15;
+  }
+  .hint-character:hover { transform: scale(1.05) rotate(-2deg); }
+  .hint-snowman-wrap {
+    position: relative;
+    width: 280px;
+    height: 340px;
+  }
+  .hint-shadow {
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 220px;
+    height: 30px;
+    z-index: 1;
+  }
+  .hint-character img { 
+    position: relative;
+    width: 100%; 
+    height: 100%; 
+    object-fit: contain; 
+    z-index: 2;
+    filter: drop-shadow(0 5px 10px rgba(0,0,0,0.4));
+  }
+  .hint-label {
+    position: absolute;
+    bottom: 5px; 
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--gold);
+    color: #333;
+    padding: 6px 16px;
+    border-radius: 15px;
+    font-size: 1em;
+    font-weight: bold;
+    white-space: nowrap;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+    z-index: 3;
+  }
+
+  .sound-btn {
+    width: 55px; height: 55px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    border: 2px solid rgba(255,255,255,0.4);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+    padding: 6px;
+    flex-shrink: 0;
+  }
+  .sound-btn:hover { background: rgba(255,255,255,0.35); }
+  .sound-btn img { width: 100%; height: 100%; object-fit: contain; }
+
+  .volume-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(0,0,0,0.5);
+    padding: 6px 18px 6px 6px;
+    border-radius: 35px;
+    border: 2px solid rgba(255,255,255,0.3);
+    flex-shrink: 0;
+  }
+  .volume-slider {
+    width: 120px;
+    height: 8px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.3);
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+  }
+  .volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--gold);
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    border: 2px solid white;
+  }
+  .volume-slider::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--gold);
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+  }
+
+  /* === МОДАЛЬНОЕ ОКНО === */
+  .modal {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.75);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+  .modal.show { display: flex; }
+  .modal-content {
+    background: linear-gradient(to bottom, #e3f2fd, #bbdefb);
+    color: #0d47a1;
+    padding: 30px 35px;
+    border-radius: 25px;
+    max-width: 550px;
+    width: 90%;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+    border: 4px solid white;
+  }
+  .modal-content h2 { 
+    font-size: 1.6em;
+    margin-bottom: 15px; 
+    color: var(--red); 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .modal-content h2 img { width: 50px; height: 50px; object-fit: contain; }
+  .modal-content p { 
+    font-size: 1.2em; 
+    line-height: 1.5; 
+    margin-bottom: 15px; 
+  }
+  .close-modal {
+    position: absolute;
+    top: 12px; right: 18px;
+    font-size: 2em;
+    cursor: pointer;
+    color: #666;
+    line-height: 1;
+    font-weight: bold;
+  }
+  .close-modal:hover { color: var(--red); }
+
+  /* === ФИНАЛЬНЫЙ ЭКРАН === */
+  #end-screen h1 { 
+    font-size: 2.8em; 
+    color: var(--gold); 
+    text-shadow: 3px 3px 0 #000, 0 0 20px rgba(255,213,79,0.8); 
+    margin-bottom: 20px;
+  }
+  #end-screen .score-text { 
+    font-size: 1.6em; 
+    margin-bottom: 30px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.9);
+  }
+  .trophy { 
+    width: 280px; 
+    height: 280px; 
+    margin-bottom: 20px; 
+    animation: float 3s ease-in-out infinite;
+    filter: drop-shadow(0 15px 25px rgba(255,213,79,0.7));
+    object-fit: contain;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+  }
+
+  /* === ПОЗДРАВЛЕНИЕ === */
+  #congrats-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.75);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 150;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .congrats-box {
+    text-align: center;
+    padding: 40px;
+  }
+  .congrats-box h2 {
+    font-size: 3.2em;
+    color: var(--gold);
+    text-shadow: 0 0 20px rgba(255,213,79,0.8), 3px 3px 0 #000;
+    margin-bottom: 20px;
+    animation: congratsPulse 1s ease-in-out infinite alternate;
+  }
+  .congrats-box p {
+    font-size: 1.6em;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.9);
+  }
+  @keyframes congratsPulse {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.08); }
+  }
+
+  /* === ВИДЕО-ПЕРЕХОД === */
+  #transition-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  #transition-video {
+    width: 700px;
+    max-width: 85%;
+    height: auto;
+    border-radius: 25px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.7);
+    border: 4px solid var(--gold);
+  }
+
+  /* === АДАПТИВ === */
+  @media (max-width: 1400px) {
+    .tree-wrapper { width: 320px; height: 480px; }
+    .hint-snowman-wrap { width: 220px; height: 270px; }
+    .mailbox-wrapper { width: 240px; height: 400px; }
+    .envelope { width: 300px; height: 210px; }
+    .letter { width: 280px; height: 170px; }
+    .option-btn { font-size: 1.1em; min-width: 190px; }
+  }
+  
+  @media (max-width: 1100px) {
+    .game-area { 
+      flex-direction: column; 
+      align-items: center;
+      gap: 15px; 
+      padding-bottom: 300px;
+    }
+    .tree-wrapper { width: 240px; height: 360px; order: 1; }
+    .mailbox-wrapper { width: 200px; height: 340px; order: 2; }
+    .envelope-area { order: 3; width: 420px; }
+    .hint-character { bottom: 10px; right: 10px; }
+    .hint-snowman-wrap { width: 160px; height: 200px; }
+    .envelope { width: 280px; height: 190px; }
+    .letter { width: 260px; height: 160px; }
+    .letter h2 { font-size: 1.8em; }
+    .option-btn { padding: 14px 12px; font-size: 1em; min-width: 170px; }
+    .options { gap: 16px; max-width: 420px; }
+    .rules-box h1 { font-size: 1.6em; }
+    .route-map { height: 140px; }
+    .trophy { width: 200px; height: 200px; }
+    .rules-box { padding: 15px 20px; }
+    .rules-box p, .rules-box ul { font-size: 0.9em; }
+  }
+</style>
+</head>
+<body>
+
+<!-- СНЕГ -->
+<div id="snow-container"></div>
+
+<!-- ЭКРАН ПРАВИЛ -->
+<div id="start-screen" class="screen">
+  <div class="rules-box">
+    <h1>
+      <img src="images/title-tree.png" alt="Ёлка" class="rules-tree">
+      Секреты зимней почты
+      <img src="images/title-tree.png" alt="Ёлка" class="rules-tree" style="transform: scaleX(-1);">
+    </h1>
+    <h2>👋 Привет, юный почтальон!</h2>
+    <p>
+      Наступила зима, и Дед Мороз отправляет письма детям по всей стране. 
+      Но случилась беда — на зимней почте перепутались все конверты! Поможешь разобраться?
+    </p>
+    <h2>📜 Правила игры:</h2>
+    <ul>
+      <li>📬 Открой конверт и прочитай задание</li>
+      <li>🔍 Найди слово, в котором <b>согласная стоит в слабой позиции</b> (её нужно проверять)</li>
+      <li>✅ Правильный ответ — письмо летит в ящик, сани Деда Мороза едут дальше</li>
+      <li>❌ Ошибся — попробуй ещё раз!</li>
+      <li>⛄ Нажми на Снеговика — он подскажет</li>
+      <li>🎄 За каждый верный ответ ёлочка получает новую игрушку</li>
+    </ul>
+    <button class="btn-main" id="start-btn">🚀 Начать игру</button>
+  </div>
+</div>
+
+<!-- ИГРОВОЙ ЭКРАН -->
+<div id="game-screen" class="screen hidden">
+  <div class="top-bar">
+    <div class="route-map">
+      <svg class="route-svg" viewBox="0 0 1400 200" preserveAspectRatio="none">
+        <!-- Домики (расстояние увеличено в 2 раза) -->
+        <image href="images/house-1.png" x="20" y="110" width="70" height="70" preserveAspectRatio="xMidYMid meet"/>
+        <image href="images/house-2.png" x="160" y="110" width="70" height="70" preserveAspectRatio="xMidYMid meet"/>
+        <image href="images/house-3.png" x="300" y="110" width="70" height="70" preserveAspectRatio="xMidYMid meet"/>
+        <image href="images/house-4.png" x="440" y="110" width="70" height="70" preserveAspectRatio="xMidYMid meet"/>
+        <image href="images/house-5.png" x="580" y="110" width="70" height="70" preserveAspectRatio="xMidYMid meet"/>
+        <image href="images/house-6.png" x="720" y="110" width="70" height="70" preserveAspectRatio="xMidYMid meet"/>
+        <image href="images/house-7.png" x="860" y="110" width="70" height="70" preserveAspectRatio="xMidYMid meet"/>
+        <image href="images/house-8.png" x="1000" y="110" width="70" height="70" preserveAspectRatio="xMidYMid meet"/>
+        <image href="images/house-9.png" x="1140" y="100" width="80" height="80" preserveAspectRatio="xMidYMid meet"/>
+        <image href="images/house-10.png" x="1290" y="100" width="80" height="80" preserveAspectRatio="xMidYMid meet"/>
+
+        <!-- Ёлочки между домиками -->
+        <image href="images/road-tree.png" x="105" y="135" width="22" height="35" preserveAspectRatio="xMidYMid meet"/>
+        <image href="images/road-tree.png" x="245" y="135" width="22" height="35" preserveAspectRatio="xMidYMid meet"/>
+        <image href="images/road-tree.png" x="385" y="135" width="22" height="35" preserveAspectRatio="xMidYMid meet"/>
+        <image href="images/road-tree.png" x="525" y="135" width="22" height="35" preserveAspectRatio="xMidYMid meet"/>
+        <image href="images/road-tree.png" x="665" y="135" width="22" height="35" preserveAspectRatio="xMidYMid meet"/>
+        <image href="images/road-tree.png" x="805" y="135" width="22" height="35" preserveAspectRatio="xMidYMid meet"/>
+        <image href="images/road-tree.png" x="945" y="135" width="22" height="35" preserveAspectRatio="xMidYMid meet"/>
+        <image href="images/road-tree.png" x="1085" y="135" width="22" height="35" preserveAspectRatio="xMidYMid meet"/>
+        <image href="images/road-tree.png" x="1235" y="135" width="22" height="35" preserveAspectRatio="xMidYMid meet"/>
+
+        <!-- Санта -->
+        <g id="santa-sleigh" class="santa-sleigh" transform="translate(-5, 70)">
+          <image href="images/santa-sleigh.png" x="0" y="0" width="160" height="120" preserveAspectRatio="xMidYMid meet"/>
+        </g>
+      </svg>
+    </div>
+    
+    <div class="volume-control">
+      <button class="sound-btn" id="sound-btn" title="Звук">
+        <img src="images/sound-on.png" alt="Звук вкл" id="sound-img-on">
+        <img src="images/sound-off.png" alt="Звук выкл" id="sound-img-off" style="display:none;">
+      </button>
+      <input type="range" min="0" max="100" value="30" class="volume-slider" id="volume-slider">
+    </div>
+  </div>
+
+  <div class="game-area">
+    <!-- Ёлка -->
+    <div class="tree-wrapper">
+      <svg class="tree-shadow" viewBox="0 0 340 40">
+        <ellipse cx="170" cy="25" rx="150" ry="12" fill="rgba(0,0,0,0.5)"/>
+        <ellipse cx="170" cy="20" rx="120" ry="8" fill="rgba(0,0,0,0.3)"/>
+      </svg>
+      <div class="tree-container" id="christmas-tree">
+        <img src="images/tree-base.png" alt="Ёлка" class="tree-base-img">
+        
+        <div class="tree-gift" style="bottom: 5px; left: 30px; width: 80px; height: 60px;">
+          <img src="images/gift-red.png" alt="Подарок">
+        </div>
+        <div class="tree-gift" style="bottom: 5px; right: 30px; width: 80px; height: 60px;">
+          <img src="images/gift-blue.png" alt="Подарок">
+        </div>
+        
+        <div class="tree-garland" id="garland-1" style="top: 180px; left: 80px; width: 260px; height: 35px;">
+          <img src="images/tree-garland.png" alt="Гирлянда">
+        </div>
+        <div class="tree-garland" id="garland-2" style="top: 300px; left: 55px; width: 310px; height: 35px;">
+          <img src="images/tree-garland.png" alt="Гирлянда">
+        </div>
+        <div class="tree-garland" id="garland-3" style="top: 420px; left: 35px; width: 350px; height: 35px;">
+          <img src="images/tree-garland.png" alt="Гирлянда">
+        </div>
+        
+        <div class="tree-star" id="tree-star">
+          <img src="images/tree-star.png" alt="Звезда">
+        </div>
+        
+        <div class="tree-ornament" id="ornament-0" style="top: 150px; left: 150px; width: 50px; height: 50px;">
+          <img src="images/ornament-red.png" alt="Шар">
+        </div>
+        <div class="tree-ornament" id="ornament-1" style="top: 150px; right: 150px; width: 50px; height: 50px;">
+          <img src="images/ornament-gold.png" alt="Шар">
+        </div>
+        <div class="tree-ornament" id="ornament-2" style="top: 245px; left: 100px; width: 50px; height: 50px;">
+          <img src="images/ornament-blue.png" alt="Шар">
+        </div>
+        <div class="tree-ornament" id="ornament-3" style="top: 245px; right: 100px; width: 50px; height: 50px;">
+          <img src="images/ornament-red.png" alt="Шар">
+        </div>
+        <div class="tree-ornament" id="ornament-4" style="top: 225px; left: 50%; transform: translateX(-50%); width: 50px; height: 50px;">
+          <img src="images/ornament-gold.png" alt="Шар">
+        </div>
+        <div class="tree-ornament" id="ornament-5" style="top: 350px; left: 55px; width: 50px; height: 50px;">
+          <img src="images/ornament-blue.png" alt="Шар">
+        </div>
+        <div class="tree-ornament" id="ornament-6" style="top: 350px; right: 55px; width: 50px; height: 50px;">
+          <img src="images/ornament-red.png" alt="Шар">
+        </div>
+        <div class="tree-ornament" id="ornament-7" style="top: 330px; left: 50%; transform: translateX(-50%); width: 50px; height: 50px;">
+          <img src="images/ornament-gold.png" alt="Шар">
+        </div>
+        <div class="tree-ornament" id="ornament-8" style="top: 450px; left: 110px; width: 50px; height: 50px;">
+          <img src="images/ornament-blue.png" alt="Шар">
+        </div>
+        <div class="tree-ornament" id="ornament-9" style="top: 450px; right: 110px; width: 50px; height: 50px;">
+          <img src="images/ornament-red.png" alt="Шар">
+        </div>
+      </div>
+    </div>
+
+    <!-- Почтовый ящик -->
+    <div class="mailbox-wrapper">
+      <svg class="mailbox-shadow" viewBox="0 0 240 35">
+        <ellipse cx="120" cy="22" rx="110" ry="10" fill="rgba(0,0,0,0.5)"/>
+        <ellipse cx="120" cy="18" rx="90" ry="7" fill="rgba(0,0,0,0.3)"/>
+      </svg>
+      <img src="images/mailbox.png" alt="Почтовый ящик" class="mailbox-img">
+    </div>
+
+    <!-- Конверт и вопрос -->
+    <div class="envelope-area">
+      <div class="envelope" id="envelope">
+        <div class="letter" id="letter">
+          <h3>Выбери слово, в котором согласная в слабой позиции:</h3>
+          <h2 id="question-word">СЛОВО</h2>
+        </div>
+        <div class="env-front"></div>
+        <div class="env-flap"></div>
+        <div class="seal"></div>
+      </div>
+      <div class="options" id="options"></div>
+    </div>
+  </div>
+
+  <!-- Снеговик-подсказка -->
+  <div class="hint-character" id="hint-btn">
+    <div class="hint-snowman-wrap">
+      <svg class="hint-shadow" viewBox="0 0 220 30">
+        <ellipse cx="110" cy="20" rx="100" ry="8" fill="rgba(0,0,0,0.5)"/>
+        <ellipse cx="110" cy="16" rx="80" ry="5" fill="rgba(0,0,0,0.3)"/>
+      </svg>
+      <img src="images/snowman.png" alt="Снеговик">
+      <div class="hint-label">Спроси меня!</div>
+    </div>
+  </div>
+</div>
+
+<!-- ПОЗДРАВЛЕНИЕ -->
+<div id="congrats-overlay">
+  <div class="congrats-box">
+    <h2>🎉 Ура! Все письма доставлены! 🎉</h2>
+    <p>Дед Мороз благодарит тебя, юный почтальон!</p>
+  </div>
+</div>
+
+<!-- ФИНАЛЬНЫЙ ЭКРАН -->
+<div id="end-screen" class="screen hidden">
+  <img src="images/trophy.png" alt="Кубок" class="trophy">
+  <h1>Молодец! 🏆</h1>
+  <p class="score-text" id="final-score">Ты отправил все письма!</p>
+  <button class="btn-main" id="restart-btn">🔄 Играть снова</button>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО ПОДСКАЗКИ -->
+<div class="modal" id="hint-modal">
+  <div class="modal-content">
+    <span class="close-modal" id="close-hint">&times;</span>
+    <h2>
+      <img src="images/snowman-icon.png" alt="Снеговик">
+      Подсказка Снеговика
+    </h2>
+    <p id="hint-text"></p>
+  </div>
+</div>
+
+<!-- ВИДЕО-ПЕРЕХОД -->
+<div id="transition-overlay">
+  <video id="transition-video" muted playsinline>
+    <source src="video/transition-video.mp4" type="video/mp4">
+  </video>
+</div>
+
+<script>
+  // === ДАННЫЕ (обновлённые слова и подсказки) ===
+  const questions = [
+    {
+      word: "Зуб",
+      options: ["зубы", "зубной", "зубчик"],
+      correct: 2,
+      explanation: "В слове «зубчик» буква «б» стоит перед «ч» и оглушается. В словах «зубы», «зубной» — «б» перед гласной и «н» (сильная позиция)."
+    },
+    {
+      word: "Мороз",
+      options: ["морозить", "морозный", "заморозки"],
+      correct: 2,
+      explanation: "В слове «заморозки» буква «з» стоит перед «к» и оглушается. В словах «морозить», «морозный» — «з» перед гласной и «н»."
+    },
+    {
+      word: "Город",
+      options: ["городишко", "городской", "городок"],
+      correct: 1,
+      explanation: "В слове «городской» буква «д» стоит перед «с» и оглушается. В словах «городишко», «городок» — «д» перед гласной."
+    },
+    {
+      word: "Сосед",
+      options: ["соседушка", "соседний", "соседка"],
+      correct: 2,
+      explanation: "В слове «соседка» буква «д» стоит перед «к» и оглушается. В словах «соседушка», «соседний» — «д» перед гласной и «н»."
+    },
+    {
+      word: "Рыбка",
+      options: ["рыба", "рыбный", "змеерыбка"],
+      correct: 2,
+      explanation: "В слове «змеерыбка» буква «б» стоит перед «к» и оглушается. В словах «рыба», «рыбный» — «б» перед гласной."
+    },
+    {
+      word: "Сказка",
+      options: ["сказочка", "сказочник", "подсказка"],
+      correct: 2,
+      explanation: "В слове «подсказка» буква «з» стоит перед «к» и оглушается. В словах «сказочка», «сказочник» — «з» перед гласной и «н»."
+    },
+    {
+      word: "Загадка",
+      options: ["загадать", "загадочный", "отгадка"],
+      correct: 2,
+      explanation: "В слове «отгадка» буква «д» стоит перед «к» и оглушается. В словах «загадать», «загадочный» — «д» перед гласной."
+    },
+    {
+      word: "Низкий",
+      options: ["низенький", "низина", "низковатый"],
+      correct: 2,
+      explanation: "В слове «низковатый» буква «з» стоит перед «к» и оглушается. В словах «низенький», «низина» — «з» перед гласной."
+    },
+    {
+      word: "Берёзка",
+      options: ["берёза", "(много) берёз", "березняк"],
+      correct: 1,
+      explanation: "В слове «берёз» (много) буква «з» стоит в конце слова и оглушается. Проверь: «берёзы» — «з» перед гласной."
+    },
+    {
+      word: "Сторожка",
+      options: ["сторожить", "сторожевой", "сторож"],
+      correct: 2,
+      explanation: "В слове «сторож» буква «ж» стоит в самом конце слова и оглушается. В словах «сторожить», «сторожевой» — «ж» перед гласной."
+    }
+  ];
+
+  // Позиции саней (соответствуют новым координатам домиков)
+  const sleighPositions = [
+    { x: -5, y: 70 },
+    { x: 135, y: 70 },
+    { x: 275, y: 70 },
+    { x: 415, y: 70 },
+    { x: 555, y: 70 },
+    { x: 695, y: 70 },
+    { x: 835, y: 70 },
+    { x: 975, y: 70 },
+    { x: 1110, y: 70 },
+    { x: 1255, y: 70 }
+  ];
+
+  // === АУДИО ===
+  let audioCtx = null;
+  let bgMusic = null;
+  let isMusicOn = true;
+  let currentVolume = 0.3;
+
+  function initBgMusic() {
+    if (!bgMusic) {
+      bgMusic = new Audio('music/zvuk.mp3');
+      bgMusic.loop = true;
+      bgMusic.volume = currentVolume;
+    }
+  }
+
+  function playBgMusic() {
+    if (isMusicOn && bgMusic) {
+      bgMusic.play().catch(e => console.log('Автовоспроизведение заблокировано'));
+    }
+  }
+
+  function pauseBgMusic() {
+    if (bgMusic) bgMusic.pause();
+  }
+
+  function setVolume(volume) {
+    currentVolume = volume / 100;
+    if (bgMusic) bgMusic.volume = currentVolume;
+  }
+
+  function initAudio() {
+    if (audioCtx) return;
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (e) {
+      console.warn("Web Audio API не поддерживается");
+    }
+  }
+
+  const notesFreq = { 'C6': 1046.50, 'E6': 1318.51, 'G6': 1567.98 };
+
+  function playNote(freq, startTime, duration, type = 'triangle') {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0, startTime);
+    gain.gain.linearRampToValueAtTime(0.3, startTime + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(startTime);
+    osc.stop(startTime + duration);
+  }
+
+  function playSfx(type) {
+    if (!audioCtx) return;
+    const time = audioCtx.currentTime;
+    
+    if (type === 'success') {
+      playNote(notesFreq['C6'], time, 0.15, 'sine');
+      playNote(notesFreq['E6'], time + 0.1, 0.15, 'sine');
+      playNote(notesFreq['G6'], time + 0.2, 0.3, 'sine');
+    } else if (type === 'error') {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.value = 120;
+      gain.gain.setValueAtTime(0.15, time);
+      gain.gain.exponentialRampToValueAtTime(0.01, time + 0.3);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + 0.3);
+    } else if (type === 'open') {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(600, time);
+      osc.frequency.exponentialRampToValueAtTime(1200, time + 0.15);
+      gain.gain.setValueAtTime(0.1, time);
+      gain.gain.exponentialRampToValueAtTime(0.01, time + 0.15);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + 0.15);
+    } else if (type === 'fanfare') {
+      playNote(notesFreq['C6'], time, 0.2, 'triangle');
+      playNote(notesFreq['E6'], time + 0.15, 0.2, 'triangle');
+      playNote(notesFreq['G6'], time + 0.3, 0.2, 'triangle');
+      playNote(notesFreq['C6'] * 2, time + 0.45, 0.5, 'triangle');
+    }
+  }
+
+  function toggleSound() {
+    isMusicOn = !isMusicOn;
+    const imgOn = document.getElementById('sound-img-on');
+    const imgOff = document.getElementById('sound-img-off');
+    if (isMusicOn) {
+      imgOn.style.display = 'block';
+      imgOff.style.display = 'none';
+      playBgMusic();
+    } else {
+      imgOn.style.display = 'none';
+      imgOff.style.display = 'block';
+      pauseBgMusic();
+    }
+  }
+
+  // === ПЕРЕМЕШИВАНИЕ ===
+  function shuffleArray(arr) {
+    const shuffled = [...arr];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  }
+
+  // === ИГРОВАЯ ЛОГИКА ===
+  let currentQ = 0;
+  let score = 0;
+  let isAnimating = false;
+  let currentCorrectIndex = 0;
+
+  const startScreen = document.getElementById('start-screen');
+  const gameScreen = document.getElementById('game-screen');
+  const endScreen = document.getElementById('end-screen');
+  const congratsOverlay = document.getElementById('congrats-overlay');
+  const envelope = document.getElementById('envelope');
+  const letter = document.getElementById('letter');
+  const questionWord = document.getElementById('question-word');
+  const optionsContainer = document.getElementById('options');
+  const hintModal = document.getElementById('hint-modal');
+  const hintText = document.getElementById('hint-text');
+  const santaSleigh = document.getElementById('santa-sleigh');
+
+  function createSnow() {
+    const container = document.getElementById('snow-container');
+    const snowImages = ['images/snowflake-1.png', 'images/snowflake-2.png'];
+    for (let i = 0; i < 35; i++) {
+      const flake = document.createElement('div');
+      flake.className = 'snowflake';
+      const img = document.createElement('img');
+      img.src = snowImages[Math.floor(Math.random() * snowImages.length)];
+      img.alt = '';
+      flake.appendChild(img);
+      const size = Math.random() * 18 + 10;
+      flake.style.width = size + 'px';
+      flake.style.height = size + 'px';
+      flake.style.left = Math.random() * 100 + '%';
+      flake.style.animationDuration = (Math.random() * 6 + 6) + 's';
+      flake.style.animationDelay = Math.random() * 10 + 's';
+      flake.style.opacity = Math.random() * 0.6 + 0.3;
+      container.appendChild(flake);
+    }
+  }
+
+  function showScreen(screen) {
+    [startScreen, gameScreen, endScreen].forEach(s => s.classList.add('hidden'));
+    screen.classList.remove('hidden');
+  }
+
+  function resetGameState() {
+    santaSleigh.setAttribute('transform', `translate(${sleighPositions[0].x}, ${sleighPositions[0].y})`);
+    for (let i = 0; i < 10; i++) {
+      const ornament = document.getElementById(`ornament-${i}`);
+      if (ornament) ornament.classList.remove('show');
+    }
+    for (let i = 1; i <= 3; i++) {
+      const garland = document.getElementById(`garland-${i}`);
+      if (garland) garland.classList.remove('show');
+    }
+    document.getElementById('tree-star').classList.remove('show');
+  }
+
+  function startGame() {
+    initAudio();
+    initBgMusic();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    currentQ = 0;
+    score = 0;
+    resetGameState();
+    showScreen(gameScreen);
+    playBgMusic();
+    
+    // Восстановление видимости конверта после финальной сцены
+    envelope.style.opacity = '';
+    envelope.style.pointerEvents = '';
+    optionsContainer.style.opacity = '';
+    optionsContainer.style.pointerEvents = '';
+    
+    setTimeout(() => loadQuestion(), 600);
+  }
+
+  function loadQuestion() {
+    if (currentQ >= questions.length) {
+      showFinalCelebration();
+      return;
+    }
+
+    isAnimating = true;
+    const q = questions[currentQ];
+    
+    const optionsWithIndex = q.options.map((opt, idx) => ({
+      text: opt,
+      isCorrect: idx === q.correct
+    }));
+    const shuffled = shuffleArray(optionsWithIndex);
+    currentCorrectIndex = shuffled.findIndex(o => o.isCorrect);
+    
+    envelope.classList.remove('enter', 'open');
+    letter.classList.remove('fly', 'rise');
+    optionsContainer.classList.remove('show');
+    optionsContainer.innerHTML = '';
+    
+    questionWord.textContent = q.word;
+    
+    shuffled.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = opt.text;
+      btn.onclick = () => checkAnswer(i, btn);
+      optionsContainer.appendChild(btn);
+    });
+
+    setTimeout(() => {
+      envelope.classList.add('enter');
+      setTimeout(() => {
+        envelope.classList.add('open');
+        playSfx('open');
+        setTimeout(() => {
+          letter.classList.add('rise');
+          setTimeout(() => {
+            optionsContainer.classList.add('show');
+            isAnimating = false;
+          }, 500);
+        }, 400);
+      }, 600);
+    }, 100);
+  }
+
+  function checkAnswer(index, btn) {
+    if (isAnimating) return;
+    
+    if (index === currentCorrectIndex) {
+      isAnimating = true;
+      btn.classList.add('correct');
+      playSfx('success');
+      
+      setTimeout(() => {
+        letter.classList.remove('rise');
+        letter.classList.add('fly');
+        
+        const nextPos = sleighPositions[currentQ + 1] || sleighPositions[currentQ];
+        santaSleigh.setAttribute('transform', `translate(${nextPos.x}, ${nextPos.y})`);
+        
+        const ornament = document.getElementById(`ornament-${currentQ}`);
+        if (ornament) {
+          setTimeout(() => ornament.classList.add('show'), 300);
+        }
+        
+        const garlandIndex = Math.floor(currentQ / 3) + 1;
+        if (garlandIndex <= 3) {
+          const garland = document.getElementById(`garland-${garlandIndex}`);
+          if (garland && !garland.classList.contains('show')) {
+            setTimeout(() => garland.classList.add('show'), 400);
+          }
+        }
+        
+        score++;
+        currentQ++;
+        
+        showTransitionVideo(() => loadQuestion());
+        
+      }, 500);
+    } else {
+      btn.classList.add('wrong');
+      playSfx('error');
+      setTimeout(() => btn.classList.remove('wrong'), 500);
+    }
+  }
+
+  function showTransitionVideo(callback) {
+    const overlay = document.getElementById('transition-overlay');
+    const video = document.getElementById('transition-video');
+    
+    overlay.style.display = 'flex';
+    setTimeout(() => overlay.style.opacity = '1', 10);
+    
+    video.currentTime = 0;
+    const playPromise = video.play();
+    
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        overlay.style.opacity = '0';
+        setTimeout(() => {
+          overlay.style.display = 'none';
+          if (callback) callback();
+        }, 300);
+        return;
+      });
+    }
+    
+    const videoDuration = (video.duration && !isNaN(video.duration)) ? video.duration * 1000 : 2500;
+    
+    setTimeout(() => {
+      overlay.style.opacity = '0';
+      setTimeout(() => {
+        overlay.style.display = 'none';
+        video.pause();
+        if (callback) callback();
+      }, 400);
+    }, videoDuration);
+  }
+
+  function showFinalCelebration() {
+    document.getElementById('tree-star').classList.add('show');
+    playSfx('fanfare');
+    
+    envelope.style.opacity = '0';
+    envelope.style.pointerEvents = 'none';
+    optionsContainer.style.opacity = '0';
+    optionsContainer.style.pointerEvents = 'none';
+    
+    congratsOverlay.style.display = 'flex';
+    setTimeout(() => {
+      congratsOverlay.style.opacity = '1';
+    }, 10);
+    
+    setTimeout(() => {
+      congratsOverlay.style.opacity = '0';
+      setTimeout(() => {
+        congratsOverlay.style.display = 'none';
+        setTimeout(() => {
+          showEndScreen();
+        }, 2500);
+      }, 500);
+    }, 3000);
+  }
+
+  function showEndScreen() {
+    showScreen(endScreen);
+    document.getElementById('final-score').innerHTML = 
+      `Ты успешно отправил все письма!<br>Правильных ответов: ${score} из ${questions.length}`;
+  }
+
+  function showHint() {
+    if (currentQ < questions.length) {
+      hintText.textContent = questions[currentQ].explanation;
+      hintModal.classList.add('show');
+    }
+  }
+
+  // === СОБЫТИЯ ===
+  document.getElementById('start-btn').onclick = startGame;
+  document.getElementById('restart-btn').onclick = startGame;
+  document.getElementById('sound-btn').onclick = toggleSound;
+  document.getElementById('hint-btn').onclick = showHint;
+  document.getElementById('close-hint').onclick = () => hintModal.classList.remove('show');
+  document.getElementById('volume-slider').oninput = (e) => setVolume(e.target.value);
+  
+  hintModal.onclick = (e) => {
+    if (e.target === hintModal) hintModal.classList.remove('show');
+  };
+
+  document.getElementById('transition-video').addEventListener('error', function() {
+    console.warn('Видео не загружено');
+  });
+
+  createSnow();
+</script>
+</body>
+</html>
