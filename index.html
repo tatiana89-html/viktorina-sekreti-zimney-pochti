@@ -1060,12 +1060,7 @@
       bgMusic = new Audio('music/zvuk.mp3');
       bgMusic.loop = true;
       bgMusic.volume = currentVolume;
-    }
-  }
 
-  function playBgMusic() {
-    if (isMusicOn && bgMusic) {
-      bgMusic.play().catch(e => console.log('Автовоспроизведение заблокировано'));
     }
   }
 
