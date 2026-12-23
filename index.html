@@ -1157,6 +1157,25 @@
       pauseBgMusic();
     }
   }
+    // === АВТОЗАПУСК ПРИ ПЕРВОМ КЛИКЕ ПО ЭКРАНУ ===
+  function unlockAudio() {
+    initBgMusic();
+    initAudio();
+    
+    // Пробуждаем Web Audio API (для звуков кнопок/победы)
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    
+    // Запускаем фоновую музыку, если она включена и стоит на паузе
+    if (isMusicOn && bgMusic && bgMusic.paused) {
+      playBgMusic();
+    }
+  }
+
+  // Сработает при первом клике или касании экрана (на телефоне)
+  document.addEventListener('click', unlockAudio, { once: true });
+  document.addEventListener('touchstart', unlockAudio, { once: true });
 
   // === ПЕРЕМЕШИВАНИЕ ===
   function shuffleArray(arr) {
