@@ -1060,18 +1060,34 @@
       bgMusic = new Audio('music/zvuk.mp3');
       bgMusic.loop = true;
       bgMusic.volume = currentVolume;
-    }
+    function unlockMusicOnFirstClick() {
+    const startOnInteraction = () => {
+      if (isMusicOn && bgMusic && bgMusic.paused) {
+        bgMusic.play().then(() => {
+          document.removeEventListener('click', startOnInteraction);
+          document.removeEventListener('touchstart', startOnInteraction);
+          document.removeEventListener('keydown', startOnInteraction);
+        }).catch(() => {});
+      }
+    };
+
+    document.addEventListener('click', startOnInteraction);
+    document.addEventListener('touchstart', startOnInteraction);
+    document.addEventListener('keydown', startOnInteraction);
   }
 
   function playBgMusic() {
     if (isMusicOn && bgMusic) {
-      bgMusic.play().catch(e => console.log('Автовоспроизведение заблокировано'));
+      bgMusic.play().catch(() => {
+        unlockMusicOnFirstClick();
+      });
     }
   }
 
   function pauseBgMusic() {
     if (bgMusic) bgMusic.pause();
   }
+
 
   function setVolume(volume) {
     currentVolume = volume / 100;
